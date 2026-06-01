@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusion Feast — Where Worlds Collide on a Plate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    /* ── CSS VARIABLES ─────────────────────────────────────── */
+    :root {
+      --cream:   #f5efe6;
+      --dark:    #1a1008;
+      --ember:   #d94f1e;
+      --gold:    #c9973a;
+      --moss:    #4a6741;
+      --charcoal:#2e2316;
+      --off:     #ede5d8;
+      --font-display: 'Bebas Neue', cursive;
+      --font-serif:   'Playfair Display', serif;
+      --font-body:    'DM Sans', sans-serif;
+    }
+
+    /* ── RESET ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--cream);
+      color: var(--dark);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a  { text-decoration: none; color: inherit; }
+
+    /* ── NOISE TEXTURE OVERLAY ─────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: .4;
+    }
+
+    /* ── SCROLLBAR ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--ember); border-radius: 3px; }
+
+    /* ── NAV ───────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 5vw;
+      background: transparent;
+      transition: background .4s, padding .4s;
+    }
+    nav.scrolled {
+      background: rgba(26,16,8,.93);
+      backdrop-filter: blur(12px);
+      padding: .8rem 5vw;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: .06em;
+      color: var(--cream);
+    }
+    .nav-logo span { color: var(--ember); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--cream);
+      opacity: .85;
+      transition: opacity .2s, color .2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+    .nav-cta {
+      background: var(--ember);
+      color: var(--cream) !important;
+      padding: .55rem 1.4rem;
+      border-radius: 2px;
+      opacity: 1 !important;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--gold) !important; }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 26px; height: 2px;
+      background: var(--cream); border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 99;
+      background: var(--dark); flex-direction: column;
+      align-items: center; justify-content: center; gap: 2.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-display);
+      font-size: 3rem; color: var(--cream); letter-spacing: .06em;
+      transition: color .2s;
+    }
+    .mobile-menu a:hover { color: var(--ember); }
+    .mobile-close {
+      position: absolute; top: 1.5rem; right: 5vw;
+      background: none; border: none; color: var(--cream);
+      font-size: 2rem; cursor: pointer;
+    }
+
+    /* ── HERO ──────────────────────────────────────────────── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; overflow: hidden;
+      background: var(--dark);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,151,58,.18), transparent),
+        radial-gradient(ellipse 50% 80% at 20% 60%, rgba(217,79,30,.15), transparent),
+        var(--dark);
+    }
+    /* animated floating orbs */
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); opacity: .4; animation: drift 12s ease-in-out infinite;
+    }
+    .orb1 { width: 500px; height: 500px; background: var(--ember); top: -100px; right: -100px; animation-delay: 0s; }
+    .orb2 { width: 400px; height: 400px; background: var(--gold);  bottom: -80px; left: -80px;  animation-delay: 4s; }
+    .orb3 { width: 300px; height: 300px; background: var(--moss);  top: 40%;  left: 40%;       animation-delay: 8s; }
+    @keyframes drift {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33%       { transform: translate(30px,-20px) scale(1.05); }
+      66%       { transform: translate(-20px,30px) scale(.95); }
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 5vw; max-width: 900px;
+      animation: heroIn .9s ease both;
+    }
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: .75rem; font-weight: 500; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--gold);
+      border: 1px solid rgba(201,151,58,.4);
+      padding: .4rem 1rem; border-radius: 2px; margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: .92;
+      color: var(--cream);
+      letter-spacing: .03em;
+    }
+    .hero h1 .accent { color: var(--ember); display: block; }
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: rgba(245,239,230,.65);
+      max-width: 480px; line-height: 1.7;
+    }
+    .hero-btns {
+      margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: heroIn .9s .2s ease both;
+    }
+    .btn-primary {
+      background: var(--ember); color: var(--cream);
+      font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+      font-size: .85rem; padding: 1rem 2.2rem; border-radius: 2px;
+      border: none; cursor: pointer;
+      transition: background .25s, transform .2s;
+    }
+    .btn-primary:hover { background: var(--gold); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent; color: var(--cream);
+      font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+      font-size: .85rem; padding: 1rem 2.2rem; border-radius: 2px;
+      border: 1px solid rgba(245,239,230,.4); cursor: pointer;
+      transition: border-color .25s, color .25s;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      color: rgba(245,239,230,.4); font-size: .7rem; letter-spacing: .15em;
+      text-transform: uppercase; z-index: 2;
+      animation: bounce 2s ease infinite;
+    }
+    .hero-scroll .line {
+      width: 1px; height: 50px; background: linear-gradient(var(--ember), transparent);
+    }
+    @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+    /* ── MARQUEE STRIP ─────────────────────────────────────── */
+    .marquee-strip {
+      background: var(--ember); overflow: hidden; padding: .75rem 0;
+    }
+    .marquee-track {
+      display: flex; gap: 0; white-space: nowrap;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      font-family: var(--font-display);
+      font-size: 1.1rem; letter-spacing: .1em;
+      color: var(--cream); padding: 0 2rem;
+    }
+    .marquee-item .dot { color: rgba(245,239,230,.5); margin-right: 2rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── SECTION DEFAULTS ──────────────────────────────────── */
+    section { padding: 6rem 5vw; }
+    .section-label {
+      font-size: .72rem; font-weight: 500; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--ember);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.1; color: var(--dark);
+    }
+    .section-title em { font-style: italic; color: var(--ember); }
+
+    /* ── ABOUT ─────────────────────────────────────────────── */
+    .about {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+      background: var(--off);
+    }
+    .about-visual {
+      position: relative; aspect-ratio: 4/5;
+    }
+    .about-img-main {
+      width: 80%; aspect-ratio: 3/4;
+      background: linear-gradient(135deg, var(--ember) 0%, var(--gold) 100%);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .about-img-main svg { width: 60%; opacity: .25; }
+    .about-badge {
+      position: absolute; right: 0; bottom: 15%;
+      width: 55%; aspect-ratio: 1;
+      background: var(--dark); border-radius: 4px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: .4rem;
+      padding: 1.5rem;
+    }
+    .about-badge .num {
+      font-family: var(--font-display);
+      font-size: 3.5rem; color: var(--ember); line-height: 1;
+    }
+    .about-badge .lbl {
+      font-size: .75rem; color: rgba(245,239,230,.6);
+      text-align: center; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .about-text .section-title { margin-bottom: 1.5rem; }
+    .about-text p {
+      font-size: 1.02rem; line-height: 1.8;
+      color: var(--charcoal); margin-bottom: 1.2rem; opacity: .85;
+    }
+    .about-stats {
+      display: flex; gap: 2.5rem; margin-top: 2rem;
+    }
+    .stat { display: flex; flex-direction: column; gap: .25rem; }
+    .stat .n {
+      font-family: var(--font-display);
+      font-size: 2.2rem; color: var(--ember); line-height: 1;
+    }
+    .stat .d { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+
+    /* ── MENU ──────────────────────────────────────────────── */
+    .menu { background: var(--dark); }
+    .menu .section-title { color: var(--cream); }
+    .menu-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 3rem; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .menu-tabs {
+      display: flex; gap: .5rem; flex-wrap: wrap;
+    }
+    .tab {
+      font-size: .78rem; font-weight: 500; letter-spacing: .12em;
+      text-transform: uppercase; color: rgba(245,239,230,.5);
+      padding: .55rem 1.2rem; border: 1px solid rgba(245,239,230,.15);
+      border-radius: 2px; cursor: pointer; background: none;
+      transition: all .25s;
+    }
+    .tab.active, .tab:hover {
+      color: var(--cream); border-color: var(--ember);
+      background: rgba(217,79,30,.15);
+    }
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5px; background: rgba(245,239,230,.06);
+    }
+    .dish-card {
+      background: var(--dark); padding: 2rem;
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      transition: background .25s; cursor: pointer;
+    }
+    .dish-card:hover { background: rgba(245,239,230,.04); }
+    .dish-icon {
+      font-size: 2.4rem; line-height: 1;
+      min-width: 3rem; text-align: center;
+    }
+    .dish-info { flex: 1; }
+    .dish-name {
+      font-family: var(--font-serif); font-size: 1.1rem;
+      color: var(--cream); margin-bottom: .4rem;
+    }
+    .dish-desc { font-size: .85rem; color: rgba(245,239,230,.45); line-height: 1.6; }
+    .dish-footer { display: flex; justify-content: space-between; align-items: center; margin-top: .8rem; }
+    .dish-price { font-family: var(--font-display); font-size: 1.3rem; color: var(--gold); }
+    .dish-tag {
+      font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: .25rem .6rem; border-radius: 2px;
+    }
+    .tag-veg  { background: rgba(74,103,65,.3);  color: #8ec97e; }
+    .tag-chef { background: rgba(201,151,58,.2); color: var(--gold); }
+    .tag-spicy{ background: rgba(217,79,30,.2);  color: #ff8c6b; }
+
+    /* ── EXPERIENCE ─────────────────────────────────────────── */
+    .experience { background: var(--charcoal); }
+    .experience .section-title { color: var(--cream); }
+    .exp-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 3rem; background: rgba(245,239,230,.08);
+    }
+    .exp-card {
+      background: var(--charcoal); padding: 2.5rem 2rem;
+      position: relative; overflow: hidden;
+      transition: background .3s;
+    }
+    .exp-card:hover { background: rgba(217,79,30,.07); }
+    .exp-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--ember); transform: scaleX(0); transform-origin: left;
+      transition: transform .4s ease;
+    }
+    .exp-card:hover::before { transform: scaleX(1); }
+    .exp-num {
+      font-family: var(--font-display); font-size: 4rem;
+      color: rgba(217,79,30,.18); line-height: 1; margin-bottom: 1rem;
+    }
+    .exp-title {
+      font-family: var(--font-serif); font-size: 1.3rem;
+      color: var(--cream); margin-bottom: .8rem;
+    }
+    .exp-desc { font-size: .88rem; color: rgba(245,239,230,.45); line-height: 1.7; }
+
+    /* ── GALLERY ───────────────────────────────────────────── */
+    .gallery { background: var(--cream); overflow: hidden; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 280px 280px;
+      gap: 8px; margin-top: 3rem;
+    }
+    .gitem {
+      border-radius: 3px; overflow: hidden; position: relative;
+      cursor: pointer;
+    }
+    .gitem:first-child { grid-row: 1 / 3; }
+    .gitem-bg {
+      width: 100%; height: 100%;
+      transition: transform .5s ease;
+    }
+    .gitem:hover .gitem-bg { transform: scale(1.05); }
+    .gitem-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(26,16,8,.7), transparent);
+      opacity: 0; transition: opacity .3s;
+      display: flex; align-items: flex-end; padding: 1.5rem;
+    }
+    .gitem:hover .gitem-overlay { opacity: 1; }
+    .gitem-label {
+      font-family: var(--font-serif); font-style: italic;
+      color: var(--cream); font-size: 1.1rem;
+    }
+    /* colored placeholders */
+    .g1 { background: linear-gradient(135deg,#d94f1e,#a33512); }
+    .g2 { background: linear-gradient(135deg,#c9973a,#8f6520); }
+    .g3 { background: linear-gradient(135deg,#4a6741,#2d4228); }
+    .g4 { background: linear-gradient(135deg,#2e2316,#1a1008); }
+    .g5 { background: linear-gradient(135deg,#8a4c2a,#5c2e12); }
+    .g-food-icon {
+      font-size: 5rem; position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%,-50%);
+      opacity: .35;
+    }
+
+    /* ── RESERVATION ────────────────────────────────────────── */
+    .reservation {
+      background: var(--dark);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0; align-items: stretch;
+      padding: 0;
+    }
+    .res-visual {
+      background: linear-gradient(135deg, rgba(217,79,30,.9), rgba(201,151,58,.7)),
+                  repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,.03) 20px, rgba(255,255,255,.03) 40px);
+      display: flex; flex-direction: column;
+      justify-content: center; padding: 5rem 5vw;
+      position: relative; overflow: hidden;
+    }
+    .res-visual::after {
+      content: 'FF'; font-family: var(--font-display);
+      font-size: 18rem; color: rgba(255,255,255,.06);
+      position: absolute; right: -2rem; bottom: -3rem;
+      line-height: 1; pointer-events: none;
+    }
+    .res-visual h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      color: var(--cream); letter-spacing: .04em;
+      line-height: .95; margin-bottom: 1.2rem;
+    }
+    .res-visual p {
+      color: rgba(245,239,230,.7); font-size: 1rem; line-height: 1.7;
+      max-width: 360px;
+    }
+    .res-hours { margin-top: 2.5rem; }
+    .res-hours .row {
+      display: flex; justify-content: space-between;
+      border-bottom: 1px solid rgba(245,239,230,.1);
+      padding: .75rem 0; font-size: .88rem;
+      color: rgba(245,239,230,.65);
+    }
+    .res-hours .row span:last-child { color: var(--gold); font-weight: 500; }
+
+    .res-form { padding: 5rem 5vw; display: flex; flex-direction: column; gap: 1.5rem; }
+    .res-form h3 {
+      font-family: var(--font-serif); font-size: 1.8rem;
+      color: var(--cream); margin-bottom: .5rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: .5rem; }
+    .form-group label {
+      font-size: .72rem; letter-spacing: .15em;
+      text-transform: uppercase; color: rgba(245,239,230,.4);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: rgba(245,239,230,.06);
+      border: 1px solid rgba(245,239,230,.12);
+      border-radius: 2px; padding: .85rem 1rem;
+      color: var(--cream); font-family: var(--font-body);
+      font-size: .95rem; outline: none;
+      transition: border-color .25s, background .25s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--ember);
+      background: rgba(217,79,30,.07);
+    }
+    .form-group select option { background: var(--charcoal); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-submit {
+      background: var(--ember); color: var(--cream);
+      border: none; padding: 1.1rem; border-radius: 2px;
+      font-family: var(--font-body); font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      font-size: .85rem; cursor: pointer;
+      transition: background .25s, transform .2s;
+    }
+    .form-submit:hover { background: var(--gold); transform: translateY(-2px); }
+    .form-msg { font-size: .85rem; padding: .75rem 1rem; border-radius: 2px; display: none; }
+    .form-msg.success { background: rgba(74,103,65,.3); color: #8ec97e; display: block; }
+    .form-msg.error   { background: rgba(217,79,30,.2);  color: #ff8c6b; display: block; }
+
+    /* ── TESTIMONIALS ───────────────────────────────────────── */
+    .testimonials { background: var(--off); }
+    .test-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .test-card {
+      background: var(--cream); padding: 2rem; border-radius: 3px;
+      position: relative; transition: transform .3s, box-shadow .3s;
+    }
+    .test-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(26,16,8,.12); }
+    .test-quote {
+      font-family: var(--font-display); font-size: 4rem;
+      color: var(--ember); line-height: .6; margin-bottom: 1rem;
+    }
+    .test-text {
+      font-family: var(--font-serif); font-style: italic;
+      font-size: 1rem; line-height: 1.75; color: var(--charcoal);
+      margin-bottom: 1.5rem;
+    }
+    .test-author { display: flex; align-items: center; gap: .8rem; }
+    .test-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .a1 { background: linear-gradient(135deg,#d94f1e,#a33512); }
+    .a2 { background: linear-gradient(135deg,#c9973a,#8f6520); }
+    .a3 { background: linear-gradient(135deg,#4a6741,#2d4228); }
+    .test-name { font-weight: 500; font-size: .9rem; }
+    .test-role { font-size: .75rem; opacity: .5; }
+    .stars { color: var(--gold); font-size: .85rem; margin-bottom: .3rem; }
+
+    /* ── CONTACT ────────────────────────────────────────────── */
+    .contact {
+      background: var(--dark); display: grid;
+      grid-template-columns: repeat(4, 1fr); gap: 0;
+      padding: 5rem 5vw;
+    }
+    .contact-col { padding: 1.5rem; border-right: 1px solid rgba(245,239,230,.06); }
+    .contact-col:last-child { border-right: none; }
+    .contact-col h4 {
+      font-family: var(--font-display); font-size: 1rem;
+      letter-spacing: .1em; color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+    .contact-col p, .contact-col a {
+      font-size: .88rem; color: rgba(245,239,230,.5);
+      line-height: 1.9; display: block;
+    }
+    .contact-col a:hover { color: var(--ember); }
+    .social-links { display: flex; gap: 1rem; margin-top: .5rem; }
+    .social-links a {
+      width: 36px; height: 36px; border-radius: 2px;
+      border: 1px solid rgba(245,239,230,.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; transition: border-color .2s, color .2s;
+    }
+    .social-links a:hover { border-color: var(--ember); color: var(--ember); }
+
+    /* ── FOOTER BAR ─────────────────────────────────────────── */
+    .footer-bar {
+      background: var(--dark); border-top: 1px solid rgba(245,239,230,.06);
+      padding: 1.5rem 5vw; display: flex;
+      justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-bar p { font-size: .78rem; color: rgba(245,239,230,.3); }
+    .footer-bar .tech-stack {
+      display: flex; gap: .5rem; flex-wrap: wrap;
+    }
+    .tech-badge {
+      font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: .25rem .65rem; border-radius: 2px;
+      background: rgba(245,239,230,.05); color: rgba(245,239,230,.35);
+      border: 1px solid rgba(245,239,230,.08);
+    }
+
+    /* ── BACK TO TOP ────────────────────────────────────────── */
+    .btt {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 50;
+      width: 44px; height: 44px; background: var(--ember); color: var(--cream);
+      border: none; border-radius: 2px; cursor: pointer; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity .3s, transform .3s, background .2s;
+    }
+    .btt.show { opacity: 1; transform: translateY(0); }
+    .btt:hover { background: var(--gold); }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .about { grid-template-columns: 1fr; }
+      .about-visual { display: none; }
+      .exp-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+      }
+      .gitem:first-child { grid-row: auto; }
+      .reservation { grid-template-columns: 1fr; }
+      .res-visual { padding: 3rem 5vw; }
+      .test-grid { grid-template-columns: 1fr; }
+      .contact { grid-template-columns: 1fr 1fr; }
+      .contact-col { border-right: none; border-bottom: 1px solid rgba(245,239,230,.06); }
+    }
+    @media (max-width: 600px) {
+      section { padding: 4rem 5vw; }
+      .exp-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .contact { grid-template-columns: 1fr; }
+      .about-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">Fusion<span>Feast</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reservation" class="nav-cta">Reserve</a></li>
+  </ul>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#about"       onclick="closeMobile()">Story</a>
+  <a href="#menu"        onclick="closeMobile()">Menu</a>
+  <a href="#experience"  onclick="closeMobile()">Experience</a>
+  <a href="#gallery"     onclick="closeMobile()">Gallery</a>
+  <a href="#reservation" onclick="closeMobile()">Reserve</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="hero-content">
+    <div class="hero-tag">✦ New Delhi · Est. 2019</div>
+    <h1>
+      FUSION
+      <span class="accent">FEAST</span>
+    </h1>
+    <p class="hero-sub">Where East meets West, tradition meets innovation, and every bite tells a story of two worlds.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore Menu</button>
+      <button class="btn-outline"  onclick="document.getElementById('reservation').scrollIntoView({behavior:'smooth'})">Book a Table</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">Indo-Italian Fusion <span class="dot">✦</span></span>
+    <span class="marquee-item">Japanese-Mexican Crossover <span class="dot">✦</span></span>
+    <span class="marquee-item">Thai-French Bistro <span class="dot">✦</span></span>
+    <span class="marquee-item">Mediterranean-Mughal <span class="dot">✦</span></span>
+    <span class="marquee-item">Chef's Tasting Menu <span class="dot">✦</span></span>
+    <span class="marquee-item">Indo-Italian Fusion <span class="dot">✦</span></span>
+    <span class="marquee-item">Japanese-Mexican Crossover <span class="dot">✦</span></span>
+    <span class="marquee-item">Thai-French Bistro <span class="dot">✦</span></span>
+    <span class="marquee-item">Mediterranean-Mughal <span class="dot">✦</span></span>
+    <span class="marquee-item">Chef's Tasting Menu <span class="dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-visual">
+    <div class="about-img-main">
+      <svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 10 C20 10 10 35 10 55 C10 80 30 100 50 110 C70 100 90 80 90 55 C90 35 80 10 50 10Z" fill="rgba(245,239,230,0.8)"/>
+        <circle cx="50" cy="55" r="18" fill="rgba(245,239,230,0.4)"/>
+        <path d="M35 55 Q50 35 65 55" stroke="rgba(245,239,230,0.6)" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+    <div class="about-badge">
+      <div class="num">18+</div>
+      <div class="lbl">Award-winning fusion dishes</div>
+    </div>
+  </div>
+  <div class="about-text">
+    <div class="section-label">✦ Our Story</div>
+    <h2 class="section-title">Cooking <em>beyond</em><br>borders</h2>
+    <p>Fusion Feast was born from a simple obsession — what happens when the world's greatest culinary traditions share the same kitchen? Chef Aryan Mehta spent a decade travelling across 40 countries, bringing back flavors, techniques, and stories that live in every dish.</p>
+    <p>We believe food has no passport. From miso-glazed lamb chops to saffron risotto with a Punjabi soul, each plate is a conversation across cultures.</p>
+    <div class="about-stats">
+      <div class="stat"><span class="n">40+</span><span class="d">Countries inspired</span></div>
+      <div class="stat"><span class="n">12</span><span class="d">Master Chefs</span></div>
+      <div class="stat"><span class="n">4.9★</span><span class="d">Rating</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header">
+    <div>
+      <div class="section-label">✦ Our Menu</div>
+      <h2 class="section-title" style="color:var(--cream)">Plates that <em>bridge</em> worlds</h2>
+    </div>
+    <div class="menu-tabs">
+      <button class="tab active" data-cat="all">All</button>
+      <button class="tab" data-cat="starters">Starters</button>
+      <button class="tab" data-cat="mains">Mains</button>
+      <button class="tab" data-cat="desserts">Desserts</button>
+      <button class="tab" data-cat="drinks">Drinks</button>
+    </div>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="section-label">✦ The Experience</div>
+  <h2 class="section-title" style="color:var(--cream)">More than <em>just</em> a meal</h2>
+  <div class="exp-grid">
+    <div class="exp-card">
+      <div class="exp-num">01</div>
+      <h3 class="exp-title">Chef's Table</h3>
+      <p class="exp-desc">Sit inches from our open kitchen. Watch Chef Aryan craft an exclusive 7-course journey tailored to your palate.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-num">02</div>
+      <h3 class="exp-title">Wine Pairing</h3>
+      <p class="exp-desc">Our sommelier curates Old World and New World selections that amplify the cultural dialogue on your plate.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-num">03</div>
+      <h3 class="exp-title">Fusion Workshop</h3>
+      <p class="exp-desc">Every Saturday morning — a hands-on cooking class where guests learn the art of cross-cultural cuisine.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-num">04</div>
+      <h3 class="exp-title">Private Dining</h3>
+      <p class="exp-desc">An intimate room for 12, with a bespoke menu crafted around your occasion. Enquire for availability.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-num">05</div>
+      <h3 class="exp-title">Live Stations</h3>
+      <p class="exp-desc">On weekends, live teppanyaki and tandoor stations bring theatre to the dining room floor.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-num">06</div>
+      <h3 class="exp-title">Seasonal Menus</h3>
+      <p class="exp-desc">Four times a year our menu transforms entirely — celebrating the produce and traditions of a new region.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="section-label">✦ Gallery</div>
+  <h2 class="section-title">A feast <em>for the eyes</em></h2>
+  <div class="gallery-grid">
+    <div class="gitem">
+      <div class="gitem-bg g1" style="height:100%;position:relative;">
+        <div class="g-food-icon">🍛</div>
+      </div>
+      <div class="gitem-overlay"><span class="gitem-label">Saffron Risotto Mughal</span></div>
+    </div>
+    <div class="gitem">
+      <div class="gitem-bg g2" style="height:100%;position:relative;">
+        <div class="g-food-icon">🍣</div>
+      </div>
+      <div class="gitem-overlay"><span class="gitem-label">Wasabi Tikka Roll</span></div>
+    </div>
+    <div class="gitem">
+      <div class="gitem-bg g3" style="height:100%;position:relative;">
+        <div class="g-food-icon">🥗</div>
+      </div>
+      <div class="gitem-overlay"><span class="gitem-label">Mediterranean Garden</span></div>
+    </div>
+    <div class="gitem">
+      <div class="gitem-bg g4" style="height:100%;position:relative;">
+        <div class="g-food-icon">🍷</div>
+      </div>
+      <div class="gitem-overlay"><span class="gitem-label">Cellar Selection</span></div>
+    </div>
+    <div class="gitem">
+      <div class="gitem-bg g5" style="height:100%;position:relative;">
+        <div class="g-food-icon">🍮</div>
+      </div>
+      <div class="gitem-overlay"><span class="gitem-label">Gulab Crème Brûlée</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section class="reservation" id="reservation">
+  <div class="res-visual">
+    <h2>RESERVE YOUR TABLE</h2>
+    <p>Join us for an unforgettable culinary journey. We recommend booking 48 hours in advance for the Chef's Table experience.</p>
+    <div class="res-hours">
+      <div class="row"><span>Monday – Thursday</span><span>12pm – 10pm</span></div>
+      <div class="row"><span>Friday – Saturday</span><span>12pm – 11:30pm</span></div>
+      <div class="row"><span>Sunday</span><span>11am – 9pm</span></div>
+    </div>
+  </div>
+  <div class="res-form">
+    <h3>Book a Table</h3>
+    <div id="formMsg" class="form-msg"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="fname">First Name</label>
+        <input type="text" id="fname" placeholder="Aryan" />
+      </div>
+      <div class="form-group">
+        <label for="lname">Last Name</label>
+        <input type="text" id="lname" placeholder="Mehta" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="hello@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="tel" id="phone" placeholder="+91 98765 43210" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input type="date" id="date" />
+      </div>
+      <div class="form-group">
+        <label for="time">Time</label>
+        <select id="time">
+          <option value="">Select time</option>
+          <option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option>
+          <option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option>
+          <option>9:00 PM</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="guests">Guests</label>
+        <select id="guests">
+          <option>1 Guest</option><option selected>2 Guests</option>
+          <option>3 Guests</option><option>4 Guests</option>
+          <option>5 Guests</option><option>6+ Guests</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="occasion">Occasion</label>
+        <select id="occasion">
+          <option>Casual Dining</option><option>Birthday</option>
+          <option>Anniversary</option><option>Business</option>
+          <option>Chef's Table</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="notes">Special Requests</label>
+      <textarea id="notes" placeholder="Dietary requirements, allergies, seating preferences…"></textarea>
+    </div>
+    <button class="form-submit" id="reserveBtn">Confirm Reservation</button>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-label">✦ Guests Say</div>
+  <h2 class="section-title">Memories made <em>at the table</em></h2>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="stars">★★★★★</div>
+      <p class="test-text">The Indo-Italian pasta was a revelation — how turmeric and truffle could sing together I'll never understand, but I'm eternally grateful.</p>
+      <div class="test-author">
+        <div class="test-avatar a1">🧑</div>
+        <div><div class="test-name">Priya Sharma</div><div class="test-role">Food Writer, Delhi</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="stars">★★★★★</div>
+      <p class="test-text">The Chef's Table experience was the highlight of our anniversary. Seven courses, each telling a different story. Absolutely magical.</p>
+      <div class="test-author">
+        <div class="test-avatar a2">🧔</div>
+        <div><div class="test-name">Rohan & Neha Joshi</div><div class="test-role">Guests from Mumbai</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="stars">★★★★★</div>
+      <p class="test-text">I've dined in 30 cities across the world. Fusion Feast belongs in the top five. The saffron risotto alone is worth the flight.</p>
+      <div class="test-author">
+        <div class="test-avatar a3">👩</div>
+        <div><div class="test-name">Elena Marchetti</div><div class="test-role">Travel Blogger, Italy</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / FOOTER -->
+<div class="contact" id="contact">
+  <div class="contact-col">
+    <div class="nav-logo" style="margin-bottom:1rem;font-size:1.8rem;">Fusion<span style="color:var(--ember)">Feast</span></div>
+    <p>Where worlds collide on a plate. Celebrating the beauty of cross-cultural cuisine since 2019.</p>
+  </div>
+  <div class="contact-col">
+    <h4>Visit Us</h4>
+    <p>14 Connaught Place<br>New Delhi, 110001<br>India</p>
+  </div>
+  <div class="contact-col">
+    <h4>Contact</h4>
+    <a href="tel:+911123456789">+91 11 2345 6789</a>
+    <a href="mailto:hello@fusionfeast.in">hello@fusionfeast.in</a>
+    <div class="social-links" style="margin-top:.8rem;">
+      <a href="#" aria-label="Instagram">𝕀</a>
+      <a href="#" aria-label="Facebook">𝔽</a>
+      <a href="#" aria-label="Twitter">𝕏</a>
+    </div>
+  </div>
+  <div class="contact-col">
+    <h4>Hours</h4>
+    <p>Mon–Thu: 12pm–10pm<br>Fri–Sat: 12pm–11:30pm<br>Sun: 11am–9pm</p>
+  </div>
+</div>
+
+<div class="footer-bar">
+  <p>© 2024 Fusion Feast. All rights reserved.</p>
+  <div class="tech-stack">
+    <span class="tech-badge">HTML5</span>
+    <span class="tech-badge">CSS3</span>
+    <span class="tech-badge">JavaScript</span>
+    <span class="tech-badge">HTTP</span>
+    <span class="tech-badge">Servlet/JSP</span>
+    <span class="tech-badge">MySQL</span>
+  </div>
+</div>
+
+<!-- BACK TO TOP -->
+<button class="btt" id="bttBtn" aria-label="Back to top">↑</button>
+
+<!-- JAVASCRIPT -->
+<script>
+  /* ── MENU DATA ──────────────────────────────────────────── */
+  const dishes = [
+    { cat:'starters', icon:'🥟', name:'Gyoza Chaat', desc:'Pan-seared Japanese dumplings on a spiced tamarind chole, finished with yuzu chutney.', price:'₹480', tag:'chef',  tagLabel:'Chef Special' },
+    { cat:'starters', icon:'🧆', name:'Miso Falafel',  desc:'Middle Eastern chickpea bites with white miso glaze and sesame-tahini foam.',     price:'₹380', tag:'veg',   tagLabel:'Vegetarian' },
+    { cat:'starters', icon:'🦐', name:'Sriracha Prawn Bruschetta', desc:'Crispy sourdough, tiger prawns in sriracha-butter, micro basil.', price:'₹560', tag:'spicy', tagLabel:'Spicy' },
+    { cat:'starters', icon:'🥗', name:'Panzanella Kachumber', desc:'Tuscan bread salad reimagined with desi tomatoes, cucumber and chaat masala.',  price:'₹340', tag:'veg',   tagLabel:'Vegetarian' },
+    { cat:'mains',    icon:'🍛', name:'Saffron Risotto Mughal', desc:'Arborio rice in a royal saffron-keema broth, topped with kesar cream.',        price:'₹880', tag:'chef',  tagLabel:'Chef Special' },
+    { cat:'mains',    icon:'🥩', name:'Tandoori Rack of Lamb',  desc:'French-trimmed lamb, overnight tandoor marinade, rosemary jus, dal makhani.',  price:'₹1,480',tag:'spicy', tagLabel:'Spicy' },
+    { cat:'mains',    icon:'🍜', name:'Pho Nihari',             desc:'Vietnamese-style bone broth with slow-cooked nihari beef, star anise, hoisin.', price:'₹920', tag:'chef',  tagLabel:'Chef Special' },
+    { cat:'mains',    icon:'🫕', name:'Thai Green Dal',         desc:'Urad dal simmered in coconut-lemongrass Thai green curry with kaffir lime.', price:'₹640', tag:'veg',   tagLabel:'Vegetarian' },
+    { cat:'desserts', icon:'🍮', name:'Gulab Crème Brûlée',    desc:'Classic French custard perfumed with rose water, cardamom brittle crust.',    price:'₹420', tag:'veg',   tagLabel:'Vegetarian' },
+    { cat:'desserts', icon:'🍫', name:'Mochi Gulab Jamun',      desc:'Japanese rice-cake shell, warm gulab jamun filling, vanilla bean ice cream.',  price:'₹380', tag:'chef',  tagLabel:'Chef Special' },
+    { cat:'drinks',   icon:'🍹', name:'Masala Aperol Spritz',   desc:'Aperol, prosecco, sparkling water with a dash of chaat masala and mint.',      price:'₹580', tag:'chef',  tagLabel:'Signature' },
+    { cat:'drinks',   icon:'🍵', name:'Kashmiri Chai Latte',    desc:'Pink Noon chai with oat milk, rose petals and a cardamom foam top.',           price:'₹280', tag:'veg',   tagLabel:'Vegetarian' },
+  ];
+
+  function renderMenu(cat) {
+    const grid = document.getElementById('menuGrid');
+    const filtered = cat === 'all' ? dishes : dishes.filter(d => d.cat === cat);
+    grid.innerHTML = filtered.map(d => `
+      <div class="dish-card">
+        <div class="dish-icon">${d.icon}</div>
+        <div class="dish-info">
+          <div class="dish-name">${d.name}</div>
+          <div class="dish-desc">${d.desc}</div>
+          <div class="dish-footer">
+            <span class="dish-price">${d.price}</span>
+            <span class="dish-tag tag-${d.tag}">${d.tagLabel}</span>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  renderMenu('all');
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu(btn.dataset.cat);
+    });
+  });
+
+  /* ── NAV SCROLL ─────────────────────────────────────────── */
+  const nav = document.getElementById('mainNav');
+  const btt = document.getElementById('bttBtn');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+    btt.classList.toggle('show', window.scrollY > 400);
+  });
+  btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  /* ── MOBILE MENU ────────────────────────────────────────── */
+  document.getElementById('hamburgerBtn').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.add('open');
+  });
+  document.getElementById('mobileClose').addEventListener('click', closeMobile);
+  function closeMobile() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+  /* ── RESERVATION FORM ───────────────────────────────────── */
+  /* Set min date to today */
+  const dateInput = document.getElementById('date');
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.setAttribute('min', today);
+
+  document.getElementById('reserveBtn').addEventListener('click', () => {
+    const fname = document.getElementById('fname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const date  = document.getElementById('date').value;
+    const time  = document.getElementById('time').value;
+    const msg   = document.getElementById('formMsg');
+
+    /* Basic client-side validation (mirrors server-side Servlet validation) */
+    if (!fname || !email || !date || !time) {
+      msg.className = 'form-msg error';
+      msg.textContent = '⚠ Please fill in all required fields.';
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.className = 'form-msg error';
+      msg.textContent = '⚠ Please enter a valid email address.';
+      return;
+    }
+
+    /* Simulate HTTP POST to Servlet/JSP backend */
+    const btn = document.getElementById('reserveBtn');
+    btn.textContent = 'Sending…'; btn.disabled = true;
+    setTimeout(() => {
+      msg.className = 'form-msg success';
+      msg.textContent = `✓ Thank you, ${fname}! Your table is confirmed for ${date} at ${time}. A confirmation email has been sent.`;
+      btn.textContent = 'Confirm Reservation'; btn.disabled = false;
+    }, 1200);
+  });
+
+  /* ── INTERSECTION OBSERVER (scroll animations) ───────────── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.exp-card, .test-card, .dish-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
