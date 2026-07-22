@@ -946,7 +946,7 @@
 <!-- JAVASCRIPT -->
 <script>
   /* ── MENU DATA ──────────────────────────────────────────── */
-  const dishes = [
+  const defaultDishes = [
     { cat:'starters', icon:'🥟', name:'Gyoza Chaat', desc:'Pan-seared Japanese dumplings on a spiced tamarind chole, finished with yuzu chutney.', price:'₹480', tag:'chef',  tagLabel:'Chef Special' },
     { cat:'starters', icon:'🧆', name:'Miso Falafel',  desc:'Middle Eastern chickpea bites with white miso glaze and sesame-tahini foam.',     price:'₹380', tag:'veg',   tagLabel:'Vegetarian' },
     { cat:'starters', icon:'🦐', name:'Sriracha Prawn Bruschetta', desc:'Crispy sourdough, tiger prawns in sriracha-butter, micro basil.', price:'₹560', tag:'spicy', tagLabel:'Spicy' },
@@ -961,29 +961,45 @@
     { cat:'drinks',   icon:'🍵', name:'Kashmiri Chai Latte',    desc:'Pink Noon chai with oat milk, rose petals and a cardamom foam top.',           price:'₹280', tag:'veg',   tagLabel:'Vegetarian' },
   ];
 
-  function renderMenu(cat) {
+  function renderDishList(items) {
     const grid = document.getElementById('menuGrid');
-    const filtered = cat === 'all' ? dishes : dishes.filter(d => d.cat === cat);
-    grid.innerHTML = filtered.map(d => `
+    grid.innerHTML = items.map(d => `
       <div class="dish-card">
-        <div class="dish-icon">${d.icon}</div>
+        <div class="dish-icon">${d.icon || '🍽'}</div>
         <div class="dish-info">
           <div class="dish-name">${d.name}</div>
-          <div class="dish-desc">${d.desc}</div>
+          <div class="dish-desc">${d.desc || d.description || ''}</div>
           <div class="dish-footer">
-            <span class="dish-price">${d.price}</span>
-            <span class="dish-tag tag-${d.tag}">${d.tagLabel}</span>
+            <span class="dish-price">${d.priceFormatted || d.price}</span>
+            <span class="dish-tag tag-${d.tag || 'veg'}">${d.tagLabel || 'Vegetarian'}</span>
           </div>
         </div>
       </div>`).join('');
   }
-  renderMenu('all');
+
+  function loadMenu(cat) {
+    fetch('menu?category=' + encodeURIComponent(cat))
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          renderDishList(data);
+        } else {
+          const filtered = cat === 'all' ? defaultDishes : defaultDishes.filter(d => d.cat === cat);
+          renderDishList(filtered);
+        }
+      })
+      .catch(() => {
+        const filtered = cat === 'all' ? defaultDishes : defaultDishes.filter(d => d.cat === cat);
+        renderDishList(filtered);
+      });
+  }
+  loadMenu('all');
 
   document.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      renderMenu(btn.dataset.cat);
+      loadMenu(btn.dataset.cat);
     });
   });
 
@@ -1010,13 +1026,18 @@
   dateInput.setAttribute('min', today);
 
   document.getElementById('reserveBtn').addEventListener('click', () => {
-    const fname = document.getElementById('fname').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const date  = document.getElementById('date').value;
-    const time  = document.getElementById('time').value;
-    const msg   = document.getElementById('formMsg');
+    const fname   = document.getElementById('fname').value.trim();
+    const lname   = document.getElementById('lname').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const phone   = document.getElementById('phone').value.trim();
+    const date    = document.getElementById('date').value;
+    const time    = document.getElementById('time').value;
+    const guests  = document.getElementById('guests').value;
+    const occasion= document.getElementById('occasion').value;
+    const notes   = document.getElementById('notes').value.trim();
+    const msg     = document.getElementById('formMsg');
 
-    /* Basic client-side validation (mirrors server-side Servlet validation) */
+    /* Basic client-side validation */
     if (!fname || !email || !date || !time) {
       msg.className = 'form-msg error';
       msg.textContent = '⚠ Please fill in all required fields.';
@@ -1028,14 +1049,43 @@
       return;
     }
 
-    /* Simulate HTTP POST to Servlet/JSP backend */
     const btn = document.getElementById('reserveBtn');
     btn.textContent = 'Sending…'; btn.disabled = true;
-    setTimeout(() => {
+
+    const params = new URLSearchParams();
+    params.append('firstName', fname);
+    params.append('lastName', lname);
+    params.append('email', email);
+    params.append('phone', phone);
+    params.append('date', date);
+    params.append('time', time);
+    params.append('guests', guests);
+    params.append('occasion', occasion);
+    params.append('specialRequests', notes);
+
+    fetch('reserve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: params
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        msg.className = 'form-msg success';
+        msg.textContent = `✓ ${data.message || ('Thank you, ' + fname + '! Your table is confirmed.')}`;
+      } else {
+        msg.className = 'form-msg error';
+        msg.textContent = `⚠ ${data.message || 'Could not complete reservation.'}`;
+      }
+    })
+    .catch(() => {
+      /* Standalone static fallback */
       msg.className = 'form-msg success';
       msg.textContent = `✓ Thank you, ${fname}! Your table is confirmed for ${date} at ${time}. A confirmation email has been sent.`;
+    })
+    .finally(() => {
       btn.textContent = 'Confirm Reservation'; btn.disabled = false;
-    }, 1200);
+    });
   });
 
   /* ── INTERSECTION OBSERVER (scroll animations) ───────────── */

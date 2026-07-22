@@ -69,6 +69,8 @@ public class MenuServlet extends HttpServlet {
         return "\"" + s.replace("\\", "\\\\")
                        .replace("\"", "\\\"")
                        .replace("\n", "\\n")
+                       .replace("\r", "\\r")
+                       .replace("\t", "\\t")
                + "\"";
     }
 }

@@ -93,7 +93,7 @@
           <td><%=r.getGuestCount()%> guests</td>
           <td><%=r.getTableNumber()!=null?r.getTableNumber():"TBD"%></td>
           <td><%=r.getOccasion()!=null?r.getOccasion():"—"%></td>
-          <td><span class="badge-<%=r.getStatus()%>"><%=r.getStatus()%></span></td>
+          <td><span class="badge-<%=r.getStatus()!=null?r.getStatus():"pending"%>"><%=r.getStatus()!=null?r.getStatus():"pending"%></span></td>
           <td>
             <form method="post" action="<%=request.getContextPath()%>/admin" style="display:inline">
               <input type="hidden" name="reservationId" value="<%=r.getReservationId()%>"/>
@@ -130,7 +130,7 @@
           <td><%=r.getReservationTime()%></td>
           <td><%=r.getGuestCount()%></td>
           <td><%=r.getOccasion()!=null?r.getOccasion():"—"%></td>
-          <td><span class="badge-<%=r.getStatus()%>"><%=r.getStatus()%></span></td>
+          <td><span class="badge-<%=r.getStatus()!=null?r.getStatus():"pending"%>"><%=r.getStatus()!=null?r.getStatus():"pending"%></span></td>
         </tr>
         <%}%>
       </tbody>
